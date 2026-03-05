@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏠 Test express · Architecture & paysage (20 q.)</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: #dacbb4;
+            background-image: radial-gradient(circle at 10% 30%, #e8dccc 0%, #c9b79b 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem 0.8rem;
+        }
+        .grand-card {
+            max-width: 1050px;
+            width: 100%;
+            background: #fdf7ea;
+            border-radius: 3.5rem 1.2rem 3.5rem 1.2rem;
+            box-shadow: 0 30px 40px -15px #5b4a31, 0 8px 0 0 #ae967b inset, 0 -6px 0 0 #b59f81 inset;
+            padding: 2rem 2rem 2.5rem 2rem;
+            border: 2px solid #dabd97;
+        }
+        h1 {
+            font-size: 2.3rem;
+            font-weight: 550;
+            color: #1f401f;
+            padding-left: 1.2rem;
+            border-left: 14px solid #886e48;
+            margin: 0 0 0.2rem 0;
+            line-height: 1.2;
+        }
+        .sous-titre {
+            font-size: 1.1rem;
+            color: #554530;
+            margin-left: 2rem;
+            margin-bottom: 1.8rem;
+            font-style: italic;
+            border-bottom: 1px dashed #b0946b;
+            padding-bottom: 0.5rem;
+        }
+        .mini-bar {
+            background: #e6d7bf;
+            border-radius: 50px 10px 50px 10px;
+            padding: 0.8rem 1.8rem;
+            margin-bottom: 2.2rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem 1.5rem;
+            border: 1px solid #a18763;
+        }
+        .mini-bar span {
+            background: #fef7e8;
+            border-radius: 40px;
+            padding: 0.25rem 1.3rem;
+            border: 1px solid #7e643f;
+            color: #263f1c;
+            font-size: 0.9rem;
+        }
+        .quiz-core {
+            background: #f2ecd9;
+            border-radius: 3rem 0.5rem 3rem 0.5rem;
+            padding: 2rem 2rem 2rem 2rem;
+            border: 2px solid #ccb690;
+            box-shadow: inset 0 2px 5px #fff8e3, 0 10px 0 #8e7455;
+        }
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 1.8rem;
+            background: #f9f0dc;
+            padding: 0.8rem 1.5rem;
+            border-radius: 40px 8px 40px 8px;
+            border: 1px solid #bda27e;
+        }
+        .q-num {
+            background: #47633b;
+            color: #faf1db;
+            font-size: 1.5rem;
+            font-weight: 600;
+            padding: 0.2rem 2rem;
+            border-radius: 40px;
+        }
+        .rep-counter {
+            background: #dbcba8;
+            padding: 0.3rem 2rem;
+            border-radius: 40px;
+            font-weight: 500;
+            color: #232323;
+        }
+        .question {
+            font-size: 1.8rem;
+            font-weight: 500;
+            color: #1b3a1b;
+            background: #fffbf0;
+            padding: 1.3rem 2rem;
+            border-radius: 70px 12px 70px 12px;
+            border: 1px solid #b5956a;
+            margin-bottom: 2rem;
+            line-height: 1.4;
+            box-shadow: inset 0 2px 6px #efe3cf;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .option {
+            background: #ffffffd9;
+            border: 2px solid #b99e78;
+            border-radius: 50px 10px 50px 10px;
+            padding: 1rem 2rem;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: all 0.08s ease;
+            box-shadow: 0 4px 0 #8b6f4c;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            color: #24381e;
+        }
+        .option:hover:not(.no-click) {
+            background: #ffe8d1;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #7a5f3c;
+        }
+        .option.selected {
+            background: #bdd6af;
+            border-color: #31662b;
+            box-shadow: 0 4px 0 #23551d;
+            color: #102010;
+        }
+        .no-click {
+            pointer-events: none;
+        }
+        .lettre {
+            background: #7a5f3c;
+            color: white;
+            width: 2.7rem;
+            height: 2.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-weight: bold;
+            font-size: 1.4rem;
+            box-shadow: inset 0 -3px 0 #4d3a21;
+        }
+        .selected .lettre {
+            background: #285b1f;
+        }
+        .instant-feedback {
+            background: #efe9d7;
+            border-left: 12px solid #a48258;
+            padding: 1rem 2rem;
+            border-radius: 30px 8px 30px 8px;
+            font-size: 1.2rem;
+            margin: 0.5rem 0 1.2rem;
+            border: 1px solid #b6996f;
+            transition: 0.1s;
+        }
+        .instant-feedback.correct {
+            background: #dbeace;
+            border-left-color: #2d882d;
+        }
+        .instant-feedback.incorrect {
+            background: #f7ddd3;
+            border-left-color: #c64f34;
+        }
+        .nav-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 1rem;
+            margin: 1.5rem 0 0.5rem;
+        }
+        button {
+            background: #ecdbba;
+            border: 2px solid #af8f64;
+            font-size: 1.2rem;
+            font-weight: 600;
+            padding: 1rem 2.2rem;
+            border-radius: 50px 6px 50px 6px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #816943;
+            transition: 0.04s linear;
+            color: #173017;
+            flex: 1 1 auto;
+        }
+        button:hover:not(:disabled) {
+            background: #fcf0dc;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 0 #755d3a;
+        }
+        button:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #755d3a;
+        }
+        button:disabled {
+            opacity: 0.4;
+            box-shadow: 0 3px 0 #7f694b;
+        }
+        .footer-panel {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .score-final {
+            background: #3c6032;
+            color: #faf1dc;
+            font-size: 2.2rem;
+            font-weight: 600;
+            padding: 0.5rem 3rem;
+            border-radius: 60px;
+            border: 3px solid #ebdbba;
+        }
+        .reset-button {
+            background: #c9b692;
+            box-shadow: 0 5px 0 #7a6243;
+            padding: 0.8rem 2.5rem;
+            font-size: 1.2rem;
+        }
+        hr {
+            border: 1px solid #ddcdb1;
+            margin: 2rem 0 0.5rem;
+        }
+    </style>
+</head>
+<body>
+<div class="grand-card" id="app">
+    <h1>🏡 Lexique : 20 questions · retour immédiat</h1>
+    <div class="sous-titre">à/au/aux · architecture · paysage · expressions</div>
+    <div class="mini-bar">
+        <span>🏚️ biscornue</span> <span>⬇️ en contrebas</span> <span>🪟 petits carreaux</span> <span>🛠️ rénover</span>
+        <span>🏛️ façade</span> <span>🌿 verdoyant</span> <span>⛰️ escarpé</span>
+    </div>
+
+    <div class="quiz-core" id="quizCore">
+        <!-- injecté par JS -->
+    </div>
+
+    <div class="footer-panel">
+        <button class="reset-button" id="resetAllBtn">⟲ Начать заново</button>
+        <div class="score-final" id="scoreDisplay">0 / 20</div>
+    </div>
+    <hr>
+    <div style="color:#694f33; text-align:right;">✔️ после ответа — сразу верно/неверно</div>
+</div>
+
+<script>
+(function() {
+    // ===================== ВОПРОСЫ (20) с ЗАМЕНАМИ (6,7,10,12,16) =====================
+    const questions = [
+        { //1
+            question: "Comment dit-on « дом с зелёными ставнями » ?",
+            options: [
+                "une maison aux volets verts",
+                "une maison au volets verts",
+                "une maison à la volets verts",
+                "une maison des volets verts"
+            ],
+            correct: 0,
+            explication: "✅ « aux » (à + les) car « volets » masculin pluriel → une maison aux volets verts."
+        },
+        { //2
+            question: "Choisissez la bonne forme : « un château ___ forme étrange » (замок странной формы).",
+            options: [
+                "un château aux forme étrange",
+                "un château à la forme étrange",
+                "un château au forme étrange",
+                "un château de la forme étrange"
+            ],
+            correct: 1,
+            explication: "✅ « forme » féminin singulier → à la. « un château à la forme étrange »."
+        },
+        { //3
+            question: "Que signifie « une ferme au toit d’ardoise » ?",
+            options: [
+                "ферма со сланцевой крышей",
+                "ферма с черепичной крышей",
+                "ферма без крыши",
+                "ферма с соломенной крышей"
+            ],
+            correct: 0,
+            explication: "✅ ardoise = сланец. « ферма со сланцевой крышей »."
+        },
+        { //4
+            question: "Comment appelle-t-on une « хозяйственная постройка » ?",
+            options: [
+                "une cabane",
+                "une dépendance",
+                "un corps de bâtiment",
+                "une façade"
+            ],
+            correct: 1,
+            explication: "✅ « une dépendance » = хозяйственная постройка."
+        },
+        { //5
+            question: "Quelle expression correspond à « le paysage est vallonné et verdoyant » ?",
+            options: [
+                "пейзаж холмистый и зелёный",
+                "пейзаж скалистый и серый",
+                "дорога крутая",
+                "деревня в низине"
+            ],
+            correct: 0,
+            explication: "✅ vallonné = холмистый ; verdoyant = зеленеющий."
+        },
+        // NEW 6 (remplace ancien 6)
+        { //6
+            question: "« Il s'agit d'une maison biscornue ». Что это за дом?",
+            options: [
+                "Очень красивый, как с картинки.",
+                "Старинный, сделанный из бисквита.",
+                "Неправильной формы, причудливый."
+            ],
+            correct: 2,
+            explication: "✅ « biscornu » означает странный, причудливой формы."
+        },
+        // NEW 7 (remplace ancien 7)
+        { //7
+            question: "Choisissez la bonne préposition : « La rivière est ___ le village. » (река под деревней / в низине).",
+            options: [
+                "en dessus",
+                "en contrebas",
+                "en haut"
+            ],
+            correct: 1,
+            explication: "✅ « en contrebas » — внизу, под (уровнем)."
+        },
+        { //8
+            question: "Comment dit-on « крыша крутая / покатая » ?",
+            options: [
+                "le toit est pentu",
+                "le toit est en pente douce",
+                "la toiture est isolée",
+                "le toit est en ardoise"
+            ],
+            correct: 0,
+            explication: "✅ « pentu » = крутой, покатый."
+        },
+        { //9
+            question: "Qu'est-ce qu'« un corps de bâtiment » ?",
+            options: [
+                "основной корпус здания",
+                "крыло здания",
+                "фундамент",
+                "хозяйственная постройка"
+            ],
+            correct: 0,
+            explication: "✅ corps de bâtiment = основной корпус."
+        },
+        // NEW 10 (remplace ancien 10)
+        { //10
+            question: "« La façade vient d'être rénovée ». Что значит « rénover » ?",
+            options: [
+                "Снести до основания.",
+                "Отремонтировать, обновить (с сохранением стиля).",
+                "Покрасить в другой цвет."
+            ],
+            correct: 1,
+            explication: "✅ rénover = обновлять, реставрировать (не сносить)."
+        },
+        { //11
+            question: "Que signifie « les boiseries » ?",
+            options: [
+                "деревянные элементы (отделка)",
+                "ставни",
+                "балки",
+                "доски"
+            ],
+            correct: 0,
+            explication: "✅ boiseries — деревянная отделка."
+        },
+        // NEW 12 (remplace ancien 12)
+        { //12
+            question: "« Les fenêtres sont à petits carreaux ». Что это за окна?",
+            options: [
+                "Маленькие квадратные окошки.",
+                "Окна с мелкой расстекловкой (много маленьких прямоугольников).",
+                "Окна, выходящие на маленький двор."
+            ],
+            correct: 1,
+            explication: "✅ « à petits carreaux » — окно, разделённое на мелкие прямоугольники (переплёты)."
+        },
+        { //13
+            question: "« la terre est fertile » — это...",
+            options: [
+                "земля плодородная",
+                "земля сухая",
+                "земля каменистая",
+                "почва влажная"
+            ],
+            correct: 0,
+            explication: "✅ fertile = плодородная."
+        },
+        { //14
+            question: "Comment appelle-t-on une petite construction rudimentaire ? (хижина, домик)",
+            options: [
+                "une cabane",
+                "une dépendance",
+                "une ferme",
+                "un hameau"
+            ],
+            correct: 0,
+            explication: "✅ une cabane — хижина."
+        },
+        { //15
+            question: "« une poutre » — c'est quoi ?",
+            options: [
+                "балка (деревянная или металлическая)",
+                "крыша",
+                "фундамент",
+                "ставень"
+            ],
+            correct: 0,
+            explication: "✅ une poutre = балка."
+        },
+        // NEW 16 (remplace ancien 16)
+        { //16
+            question: "Выберите грамматически верное предложение.",
+            options: [
+                "C'est une maison aux toit irrégulier.",
+                "C'est une maison au toit irrégulier.",
+                "C'est une maison avec toit irrégulier."
+            ],
+            correct: 1,
+            explication: "✅ « au toit » = à + le toit. « aux » + pluriel ; ici toit singulier → au."
+        },
+        { //17
+            question: "« la route est escarpée » signifie :",
+            options: [
+                "дорога крутая, обрывистая",
+                "дорога ровная",
+                "дорога извилистая",
+                "дорога покрыта гравием"
+            ],
+            correct: 0,
+            explication: "✅ escarpé = крутой, обрывистый."
+        },
+        { //18
+            question: "Traduire : « le village reprend vie ».",
+            options: [
+                "деревня оживает",
+                "деревня исчезает",
+                "деревня стареет",
+                "деревня перестраивается"
+            ],
+            correct: 0,
+            explication: "✅ reprend vie = оживает."
+        },
+        { //19
+            question: "Que veut dire « en pierre apparente » ?",
+            options: [
+                "из открытого (видимого) камня",
+                "из искусственного камня",
+                "с каменным забором",
+                "каменоломня"
+            ],
+            correct: 0,
+            explication: "✅ pierre apparente — неоштукатуренный камень."
+        },
+        { //20
+            question: "Complétez : « Il a été rénové ___ le style de la région. »",
+            options: [
+                "dans",
+                "avec",
+                "par",
+                "sur"
+            ],
+            correct: 0,
+            explication: "✅ « rénové dans le style »."
+        }
+    ];
+
+    // Состояние
+    let currentIndex = 0;
+    let userAnswers = new Array(questions.length).fill(null);   // индекс выбранного варианта (null если нет)
+    let instantFeedback = new Array(questions.length).fill(null); // 'correct' / 'incorrect' / null (не отвечено)
+
+    const quizCore = document.getElementById('quizCore');
+    const scoreDisplay = document.getElementById('scoreDisplay');
+    const resetBtn = document.getElementById('resetAllBtn');
+
+    // Подсчёт количества отвеченных
+    function countAnswered() {
+        return userAnswers.filter(a => a !== null).length;
+    }
+
+    // Подсчёт правильных
+    function computeScore() {
+        let correct = 0;
+        for (let i = 0; i < questions.length; i++) {
+            if (userAnswers[i] !== null && userAnswers[i] === questions[i].correct) correct++;
+        }
+        return correct;
+    }
+
+    // Обновить общий счёт
+    function updateScore() {
+        const answered = countAnswered();
+        scoreDisplay.textContent = `📌 ${answered} / ${questions.length}`;
+        // Если все 20 ответили, можно показывать и правильные? Но оставим просто счётчик ответов
+        // Для красоты можно менять, но оставим как было в макете.
+    }
+
+    // Полная отрисовка (режим вопроса)
+    function render() {
+        const q = questions[currentIndex];
+        const selected = userAnswers[currentIndex];
+        const feedbackType = instantFeedback[currentIndex]; // 'correct', 'incorrect' или null
+
+        // Опции
+        const optionsHtml = q.options.map((opt, idx) => {
+            let cls = 'option';
+            if (selected === idx) cls += ' selected';
+            if (feedbackType !== null) cls += ' no-click'; // после ответа клики отключаем
+            return `<div class="${cls}" data-opt-index="${idx}">
+                <span class="lettre">${String.fromCharCode(65 + idx)}</span> ${opt}
+            </div>`;
+        }).join('');
+
+        // Блок обратной связи (instant)
+        let feedbackHtml = '';
+        if (feedbackType !== null) {
+            const isCorrect = (selected === q.correct);
+            const expl = q.explication;
+            const fbClass = isCorrect ? 'correct' : 'incorrect';
+            const symbol = isCorrect ? '✅' : '❌';
+            feedbackHtml = `<div class="instant-feedback ${fbClass}">${symbol} ${expl}</div>`;
+        } else {
+            // если ещё не ответили, можно показать пустой или подсказку
+            feedbackHtml = `<div class="instant-feedback" style="background:#f4eedb; border-left-color: transparent; color: #6d5d47;">👆 Выберите вариант</div>`;
+        }
+
+        const answeredTotal = countAnswered();
+
+        const html = `
+            <div class="progress-header">
+                <span class="q-num">${currentIndex+1} / ${questions.length}</span>
+                <span class="rep-counter">📌 ответов: ${answeredTotal}</span>
+            </div>
+            <div class="question">${q.question}</div>
+            <div class="options" id="optionsContainer">${optionsHtml}</div>
+            ${feedbackHtml}
+            <div class="nav-buttons">
+                <button id="prevBtn" ${currentIndex === 0 ? 'disabled' : ''}>◀ Précédent</button>
+                <button id="nextBtn" ${currentIndex === questions.length-1 ? 'disabled' : ''}>Suivant ▶</button>
+            </div>
+        `;
+        quizCore.innerHTML = html;
+
+        // Добавить слушатели опций (если feedback нет)
+        if (feedbackType === null) {
+            document.querySelectorAll('.option').forEach(optEl => {
+                optEl.addEventListener('click', (e) => {
+                    const idx = parseInt(optEl.dataset.optIndex, 10);
+                    // сохраняем ответ
+                    userAnswers[currentIndex] = idx;
+                    // определяем правильность и сохраняем feedback
+                    if (idx === q.correct) {
+                        instantFeedback[currentIndex] = 'correct';
+                    } else {
+                        instantFeedback[currentIndex] = 'incorrect';
+                    }
+                    // перерисовать текущий вопрос (покажется фидбек, отключатся клики)
+                    render();
+                });
+            });
+        }
+
+        // Кнопки навигации
+        document.getElementById('prevBtn')?.addEventListener('click', () => {
+            if (currentIndex > 0) {
+                currentIndex--;
+                render();
+            }
+        });
+        document.getElementById('nextBtn')?.addEventListener('click', () => {
+            if (currentIndex < questions.length - 1) {
+                currentIndex++;
+                render();
+            }
+        });
+
+        updateScore(); // обновить счёт внизу
+    }
+
+    // Сброс всего теста
+    function resetQuiz() {
+        currentIndex = 0;
+        userAnswers = new Array(questions.length).fill(null);
+        instantFeedback = new Array(questions.length).fill(null);
+        render();
+    }
+
+    resetBtn.addEventListener('click', resetQuiz);
+
+    // Стартовая отрисовка
+    render();
+})();
+</script>
+</body>
+</html>
